@@ -1,35 +1,24 @@
-# Lemme jot that down real quick
-
-A clean, Wikipedia-style Obsidian second-brain vault — warm paper & ink vibes courtesy of [Potter](https://github.com/LucasStrand/potter-theme).
-
-Repo root **is** the Obsidian vault root. Open this folder in Obsidian and you’re in.
-
-## Open on desktop
-
-1. Clone the repo (or pull if you already have it):
-   ```bash
-   git clone https://github.com/LucasStrand/lemme-jot-that-down-real-quick.git
-   ```
-2. In Obsidian: **Open folder as vault** → select the cloned directory.
-3. Potter should already be selected under **Settings → Appearance → Themes**. Toggle light/dark as usual.
-
-## Open / sync on mobile
-
-- **Obsidian Git** (community plugin): install it, point it at this repo, and sync with pull/push.
-- Or clone/pull with any git client that can share a folder Obsidian can open (Working Copy, Termux, etc.).
-
-Keep local-only workspace files out of git (see `.gitignore`). Theme, appearance, and vault notes stay shared.
-
-## Potter flavors
-
-| Mode | Flavor | How you get it |
-|------|--------|----------------|
-| Light | **Potter Parchment** | Theme = Potter + light mode |
-| Dark | **Potter Quill** | Theme = Potter + dark mode (default dark) |
-| Dark (optional) | **Potter Ink** | Enable the `potter-ink` CSS snippet under **Appearance → CSS snippets** for a deeper OLED-friendly black |
-
-Accent is peach (`#e08a6a` in dark / `#d77250` in light). Ink is off by default so Quill stays the everyday dark look.
-
-## How the vault works
-
-Start at [[Home]]. Capture dumps in `Inbox/`, distill into atomic notes in `Notes/`, grow [[Maps of Content]] when a topic clusters, and never delete — archive instead. See [[How this vault works]] and `AGENTS.md` for the full maintenance schema.
+Incoming:
+make my own grok bot / dot with that new n8n thingy
+i dont want the AI to keep playing Tokken: Heavy evert time we change
+samma feature som apple har med när kod skickas till mail eller sms när jag loggar in så jag slipper copy paste 
+I log out of portalen and i get Error
+Something went wrong
+"stash", i want to be able to press enter in chats like these that wait for limits to reset, and that saves them and then forks+sends them all to the same conver/sends to others or new convos or whatever 
+Couldn’t sign in. If you are not sure what happened, please contact your organization admin.
+something else that makes me less sad if computer dies and i have good threads chatting 
+ssh into claude 
+behöver kunna se valuta på tak för AI (det är dollar)
+lek med mcpn i portalen
+3dmodeller i portalen ai chat
+gör portalen lika bra att använda som frontier
+uncensored ai i portalen
+custom meddelande till folk i portalen/notiser
+automatisk kalenderpåminnelser t.ex free trial ens
+automatisk revolut engångskort skapa och fylla i och ta bort
+ah vänta enter i i fält i väntant på reset gör pull request på github obsidian 
+opsec maskin/jobbmasking/personal
+personal website and have affiliates on a nice one pager simple yet character showing
+blender jobb proxmox
+yubikey set up när jag får en ny dator som är användbar
+tele/signal/discord bot
