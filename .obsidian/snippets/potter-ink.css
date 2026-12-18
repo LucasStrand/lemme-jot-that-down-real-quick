@@ -1,0 +1,39 @@
+/*
+ * Potter Ink — optional OLED-friendly dark override
+ * Enable in Appearance → CSS snippets (works with theme Potter + dark mode)
+ * Palette: https://github.com/LucasStrand/potter-theme
+ */
+
+.theme-dark {
+  --potter-base: #060605;
+  --potter-mantle: #030302;
+  --potter-crust: #000000;
+  --potter-surface0: #161412;
+  --potter-surface1: #1f1d1a;
+  --potter-surface2: #2a2723;
+  --potter-overlay0: #494540;
+  --potter-overlay1: #635e55;
+  --potter-overlay2: #7c766c;
+  --potter-text: #e9e6e0;
+  --potter-subtext1: #bdb6ab;
+  --potter-subtext0: #9a9389;
+
+  --potter-rosewater: #ead0c1;
+  --potter-flamingo: #e5bba8;
+  --potter-pink: #dcaab2;
+  --potter-mauve: #c4a5ca;
+  --potter-red: #d87d70;
+  --potter-maroon: #d19181;
+  --potter-peach: #e28c6c;
+  --potter-yellow: #e2b45c;
+  --potter-green: #9eb27f;
+  --potter-teal: #86b5a6;
+  --potter-sky: #91bcc6;
+  --potter-sapphire: #81b0c2;
+  --potter-blue: #8ca8ca;
+  --potter-lavender: #b5b2d6;
+
+  --accent-h: 16;
+  --accent-s: 67%;
+  --accent-l: 66%;
+}
