@@ -1,0 +1,338 @@
+/*
+ * Potter — Obsidian theme
+ * Light = Potter Parchment · Dark = Potter Quill
+ * Palette: https://github.com/LucasStrand/potter-theme
+ * Optional deep dark: enable the potter-ink CSS snippet
+ */
+
+/* ─── Light: Potter Parchment ─────────────────────────────────────────── */
+.theme-light {
+  color-scheme: light;
+
+  --potter-base: #faf9f5;
+  --potter-mantle: #f2eee4;
+  --potter-crust: #e9e1d1;
+  --potter-surface0: #ece6da;
+  --potter-surface1: #e3dacc;
+  --potter-surface2: #d6cab4;
+  --potter-overlay0: #c3b7a0;
+  --potter-overlay1: #b0a48c;
+  --potter-overlay2: #a89e8c;
+  --potter-text: #141413;
+  --potter-subtext1: #6b6357;
+  --potter-subtext0: #897f6d;
+
+  --potter-rosewater: #ba8169;
+  --potter-flamingo: #bf8069;
+  --potter-pink: #c06b7a;
+  --potter-mauve: #9a6aa0;
+  --potter-red: #b02619;
+  --potter-maroon: #b5544a;
+  --potter-peach: #d77250;
+  --potter-yellow: #bd8324;
+  --potter-green: #788c5d;
+  --potter-teal: #4f8a78;
+  --potter-sky: #5a93a3;
+  --potter-sapphire: #4f86a0;
+  --potter-blue: #4a6da0;
+  --potter-lavender: #6f6aa8;
+
+  --accent-h: 15;
+  --accent-s: 63%;
+  --accent-l: 58%;
+}
+
+/* ─── Dark: Potter Quill ──────────────────────────────────────────────── */
+.theme-dark {
+  color-scheme: dark;
+
+  --potter-base: #1c1812;
+  --potter-mantle: #17140f;
+  --potter-crust: #120f0a;
+  --potter-surface0: #2a2218;
+  --potter-surface1: #362c20;
+  --potter-surface2: #453829;
+  --potter-overlay0: #5b4e3a;
+  --potter-overlay1: #786850;
+  --potter-overlay2: #8f7f64;
+  --potter-text: #efe9df;
+  --potter-subtext1: #c8bca4;
+  --potter-subtext0: #a99e8d;
+
+  --potter-rosewater: #e8cfc0;
+  --potter-flamingo: #e3b9a6;
+  --potter-pink: #dba8b0;
+  --potter-mauve: #c2a3c8;
+  --potter-red: #d77b6e;
+  --potter-maroon: #cf8f7f;
+  --potter-peach: #e08a6a;
+  --potter-yellow: #e0b25a;
+  --potter-green: #9cb07d;
+  --potter-teal: #84b3a4;
+  --potter-sky: #8fbac4;
+  --potter-sapphire: #7faec0;
+  --potter-blue: #8aa6c8;
+  --potter-lavender: #b3b0d4;
+
+  --accent-h: 16;
+  --accent-s: 66%;
+  --accent-l: 65%;
+}
+
+/* ─── Shared Obsidian variable map ────────────────────────────────────── */
+.theme-light,
+.theme-dark {
+  /* Backgrounds */
+  --background-primary: var(--potter-base);
+  --background-primary-alt: var(--potter-mantle);
+  --background-secondary: var(--potter-mantle);
+  --background-secondary-alt: var(--potter-crust);
+  --background-modifier-hover: color-mix(in srgb, var(--potter-surface1) 70%, transparent);
+  --background-modifier-active-hover: color-mix(in srgb, var(--potter-surface2) 55%, transparent);
+  --background-modifier-border: var(--potter-overlay0);
+  --background-modifier-border-hover: var(--potter-overlay1);
+  --background-modifier-border-focus: var(--potter-peach);
+  --background-modifier-error: color-mix(in srgb, var(--potter-red) 18%, transparent);
+  --background-modifier-error-hover: color-mix(in srgb, var(--potter-red) 28%, transparent);
+  --background-modifier-success: color-mix(in srgb, var(--potter-green) 18%, transparent);
+  --background-modifier-message: color-mix(in srgb, var(--potter-sky) 18%, transparent);
+  --background-modifier-form-field: var(--potter-surface0);
+  --background-modifier-form-field-highlighted: var(--potter-surface1);
+  --background-modifier-box-shadow: color-mix(in srgb, var(--potter-crust) 55%, transparent);
+  --background-modifier-cover: color-mix(in srgb, var(--potter-crust) 70%, transparent);
+
+  /* Text */
+  --text-normal: var(--potter-text);
+  --text-muted: var(--potter-subtext1);
+  --text-faint: var(--potter-subtext0);
+  --text-on-accent: var(--potter-base);
+  --text-on-accent-inverted: var(--potter-text);
+  --text-error: var(--potter-red);
+  --text-success: var(--potter-green);
+  --text-warning: var(--potter-yellow);
+  --text-accent: var(--potter-peach);
+  --text-accent-hover: var(--potter-rosewater);
+  --text-selection: color-mix(in srgb, var(--potter-peach) 28%, transparent);
+  --text-highlight-bg: color-mix(in srgb, var(--potter-yellow) 35%, transparent);
+  --text-highlight-bg-active: color-mix(in srgb, var(--potter-yellow) 50%, transparent);
+
+  /* Interactive / accent */
+  --interactive-normal: var(--potter-surface0);
+  --interactive-hover: var(--potter-surface1);
+  --interactive-accent: var(--potter-peach);
+  --interactive-accent-hover: var(--potter-rosewater);
+  --interactive-success: var(--potter-green);
+
+  /* Links */
+  --link-color: var(--potter-sky);
+  --link-color-hover: var(--potter-sapphire);
+  --link-external-color: var(--potter-teal);
+  --link-external-color-hover: var(--potter-sky);
+  --link-unresolved-color: var(--potter-maroon);
+  --link-decoration: underline;
+  --link-decoration-hover: underline;
+  --link-external-decoration: underline;
+  --link-weight: 500;
+
+  /* Headings — warm hierarchy for Wikipedia-style reading */
+  --h1-color: var(--potter-text);
+  --h2-color: var(--potter-text);
+  --h3-color: var(--potter-subtext1);
+  --h4-color: var(--potter-peach);
+  --h5-color: var(--potter-maroon);
+  --h6-color: var(--potter-subtext0);
+  --h1-weight: 700;
+  --h2-weight: 650;
+  --h3-weight: 600;
+  --h4-weight: 600;
+  --h5-weight: 550;
+  --h6-weight: 550;
+  --h1-line-height: 1.25;
+  --h2-line-height: 1.3;
+  --h3-line-height: 1.35;
+  --h1-size: 1.85em;
+  --h2-size: 1.45em;
+  --h3-size: 1.25em;
+  --h4-size: 1.1em;
+  --h5-size: 1em;
+  --h6-size: 0.95em;
+
+  /* Tags */
+  --tag-color: var(--potter-peach);
+  --tag-color-hover: var(--potter-rosewater);
+  --tag-background: color-mix(in srgb, var(--potter-peach) 14%, transparent);
+  --tag-background-hover: color-mix(in srgb, var(--potter-peach) 24%, transparent);
+  --tag-padding-x: 0.45em;
+  --tag-padding-y: 0.15em;
+  --tag-radius: 4px;
+
+  /* Code */
+  --code-normal: var(--potter-text);
+  --code-background: var(--potter-surface0);
+  --code-comment: var(--potter-overlay1);
+  --code-function: var(--potter-blue);
+  --code-important: var(--potter-peach);
+  --code-keyword: var(--potter-mauve);
+  --code-operator: var(--potter-sky);
+  --code-property: var(--potter-sapphire);
+  --code-punctuation: var(--potter-overlay2);
+  --code-string: var(--potter-green);
+  --code-tag: var(--potter-peach);
+  --code-value: var(--potter-yellow);
+  --code-size: 0.92em;
+  --code-radius: 6px;
+  --code-white-space: pre-wrap;
+
+  /* Blockquotes */
+  --blockquote-border-thickness: 3px;
+  --blockquote-border-color: var(--potter-peach);
+  --blockquote-color: var(--potter-subtext1);
+  --blockquote-background-color: color-mix(in srgb, var(--potter-surface0) 65%, transparent);
+
+  /* Callouts */
+  --callout-radius: 6px;
+  --callout-blend-mode: normal;
+  --callout-title-color: inherit;
+  --callout-title-size: 1em;
+  --callout-content-background: transparent;
+  --callout-padding: 0.85em 1em;
+  --callout-title-padding: 0;
+  --callout-title-weight: 650;
+  --callout-bullet: "•";
+
+  --callout-info: var(--potter-sky);
+  --callout-todo: var(--potter-blue);
+  --callout-tip: var(--potter-teal);
+  --callout-success: var(--potter-green);
+  --callout-question: var(--potter-yellow);
+  --callout-warning: var(--potter-yellow);
+  --callout-failure: var(--potter-red);
+  --callout-danger: var(--potter-red);
+  --callout-bug: var(--potter-maroon);
+  --callout-example: var(--potter-lavender);
+  --callout-quote: var(--potter-overlay1);
+  --callout-abstract: var(--potter-sapphire);
+  --callout-note: var(--potter-peach);
+
+  /* Checklists */
+  --checklist-done-color: var(--potter-subtext0);
+  --checklist-done-decoration: line-through;
+  --checkbox-radius: 3px;
+  --checkbox-color: var(--potter-peach);
+  --checkbox-color-hover: var(--potter-rosewater);
+  --checkbox-border-color: var(--potter-overlay1);
+  --checkbox-border-color-hover: var(--potter-peach);
+  --checkbox-marker-color: var(--potter-base);
+
+  /* Tables */
+  --table-border-width: 1px;
+  --table-border-color: var(--potter-overlay0);
+  --table-header-background: var(--potter-surface0);
+  --table-header-background-hover: var(--potter-surface1);
+  --table-header-color: var(--potter-text);
+  --table-header-weight: 650;
+  --table-row-background-hover: color-mix(in srgb, var(--potter-surface0) 55%, transparent);
+  --table-row-alt-background: color-mix(in srgb, var(--potter-mantle) 70%, transparent);
+  --table-selection: color-mix(in srgb, var(--potter-peach) 18%, transparent);
+  --table-selection-border-color: var(--potter-peach);
+
+  /* Graph View */
+  --graph-line: var(--potter-overlay0);
+  --graph-node: var(--potter-subtext1);
+  --graph-node-focused: var(--potter-peach);
+  --graph-node-tag: var(--potter-mauve);
+  --graph-node-attachment: var(--potter-teal);
+  --graph-node-unresolved: var(--potter-maroon);
+  --graph-text: var(--potter-text);
+
+  /* Scrollbars & dividers */
+  --divider-color: var(--potter-overlay0);
+  --divider-color-hover: var(--potter-peach);
+  --scrollbar-bg: transparent;
+  --scrollbar-thumb-bg: var(--potter-overlay0);
+  --scrollbar-active-thumb-bg: var(--potter-overlay1);
+
+  /* UI chrome */
+  --titlebar-background: var(--potter-mantle);
+  --titlebar-background-focused: var(--potter-mantle);
+  --tab-container-background: var(--potter-mantle);
+  --tab-background-active: var(--potter-base);
+  --tab-text-color: var(--potter-subtext0);
+  --tab-text-color-active: var(--potter-text);
+  --tab-outline-color: var(--potter-overlay0);
+  --tab-radius: 6px;
+  --tab-radius-active: 6px 6px 0 0;
+  --nav-item-color: var(--potter-subtext1);
+  --nav-item-color-active: var(--potter-text);
+  --nav-item-color-hover: var(--potter-text);
+  --nav-item-color-selected: var(--potter-text);
+  --nav-item-background-hover: color-mix(in srgb, var(--potter-surface1) 65%, transparent);
+  --nav-item-background-active: color-mix(in srgb, var(--potter-surface2) 45%, transparent);
+  --nav-item-background-selected: color-mix(in srgb, var(--potter-peach) 14%, transparent);
+  --nav-indentation-guide-color: var(--potter-overlay0);
+  --ribbon-background: var(--potter-crust);
+  --ribbon-background-collapsed: var(--potter-crust);
+  --modal-background: var(--potter-base);
+  --modal-border-color: var(--potter-overlay0);
+  --prompt-border-color: var(--potter-overlay0);
+  --dropdown-background: var(--potter-surface0);
+  --dropdown-background-hover: var(--potter-surface1);
+
+  /* Comfortable reading measure */
+  --file-line-width: 42rem;
+  --font-text-size: 16px;
+  --line-height-normal: 1.65;
+  --bold-weight: 650;
+}
+
+/* ─── Reading polish ──────────────────────────────────────────────────── */
+.markdown-preview-view,
+.markdown-source-view.mod-cm6 .cm-scroller {
+  font-feature-settings: "kern" 1, "liga" 1;
+}
+
+.markdown-preview-view h1,
+.markdown-preview-view h2 {
+  border-bottom: 1px solid var(--potter-overlay0);
+  padding-bottom: 0.25em;
+  margin-top: 1.4em;
+}
+
+.markdown-preview-view h1 {
+  border-bottom-width: 2px;
+  border-bottom-color: color-mix(in srgb, var(--potter-peach) 45%, var(--potter-overlay0));
+}
+
+.markdown-preview-view blockquote {
+  border-radius: 0 6px 6px 0;
+  padding: 0.35em 1em;
+}
+
+.markdown-preview-view .internal-link {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.15em;
+}
+
+.markdown-preview-view th {
+  font-weight: var(--table-header-weight);
+}
+
+.theme-light .workspace-leaf.mod-active .workspace-leaf-header,
+.theme-dark .workspace-leaf.mod-active .workspace-leaf-header {
+  border-bottom-color: color-mix(in srgb, var(--potter-peach) 40%, var(--potter-overlay0));
+}
+
+/* Frontmatter / metadata feel like parchment cards */
+.metadata-container {
+  background-color: var(--potter-surface0);
+  border: 1px solid var(--potter-overlay0);
+  border-radius: 8px;
+  padding: 0.5em 0.75em;
+}
+
+/* Soft selection in editor */
+.cm-selectionBackground,
+.cm-s-obsidian span.cm-selection,
+.cm-s-obsidian div.CodeMirror-selectedlist {
+  background-color: var(--text-selection) !important;
+}
