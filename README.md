@@ -22,3 +22,4 @@ blender jobb proxmox
 yubikey set up när jag får en ny dator som är användbar
 tele/signal/discord bot
 test
+rewrite backend in rust (actually not capping bruh)
