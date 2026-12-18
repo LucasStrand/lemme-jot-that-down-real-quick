@@ -34,7 +34,9 @@ public class Main : IPlugin, IPluginI18n
 
     public List<Result> Query(Query query)
     {
-        var raw = query?.RawQuery ?? "";
+        var raw = query?.RawUserQuery;
+        if (string.IsNullOrEmpty(raw))
+            raw = query?.RawQuery ?? "";
         var icon = IconPath();
         if (TryBang(raw, out var bang, out var searchText))
         {
