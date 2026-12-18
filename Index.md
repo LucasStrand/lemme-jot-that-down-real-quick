@@ -24,7 +24,7 @@ _None yet._
 
 ## Ideas
 
-_None yet._
+- [[Claude på CarPlay-skärmen]] — visa bilder från Claude på Apple CarPlay-displayen
 
 ## People
 

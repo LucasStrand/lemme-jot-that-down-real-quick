@@ -23,4 +23,5 @@ _None yet. Add `remind` / `remind_status: open` (and tag `#reminder`) on a note 
 
 ## Recent Notes
 
+- [[Claude på CarPlay-skärmen]] — idé: visa bilder på CarPlay
 - [[How this vault works]] — capture → notes → maps → reminders
