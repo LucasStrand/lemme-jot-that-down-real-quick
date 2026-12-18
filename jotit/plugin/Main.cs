@@ -12,7 +12,7 @@ public class Main : IPlugin, IPluginI18n
 
     public string Name => "jotit";
 
-    public string Description => "Append a line to the eureka README";
+    public string Description => "Append with #text, or open a search with !g !ai !ant !xai !alphabet";
 
     public string GetTranslatedPluginTitle() => Name;
 
@@ -23,21 +23,47 @@ public class Main : IPlugin, IPluginI18n
         _context = context;
     }
 
+    private static readonly (string Bang, string Title, string Home, string Search)[] Bangs =
+    [
+        ("!alphabet", "Gemini", "https://gemini.google.com/app", "https://gemini.google.com/app?q="),
+        ("!ant", "Claude", "https://claude.ai/new", "https://claude.ai/new?q="),
+        ("!xai", "Grok", "https://grok.com/", "https://grok.com/?q="),
+        ("!ai", "ChatGPT", "https://chatgpt.com/", "https://chatgpt.com/?q="),
+        ("!g", "Google", "https://www.google.com/", "https://www.google.com/search?q="),
+    ];
+
     public List<Result> Query(Query query)
     {
         var raw = query?.RawQuery ?? "";
-        if (!raw.StartsWith("input://", StringComparison.Ordinal))
+        var icon = IconPath();
+        if (TryBang(raw, out var bang, out var searchText))
+        {
+            var title = searchText.Length == 0 ? bang.Title : searchText;
+            var subtitle = searchText.Length == 0 ? "Open " + bang.Title : bang.Title;
+            return
+            [
+                new Result
+                {
+                    Title = title,
+                    SubTitle = subtitle,
+                    IcoPath = icon,
+                    Score = 10000,
+                    Action = _ => Open(bang, searchText),
+                },
+            ];
+        }
+
+        if (!raw.StartsWith('#'))
             return [];
 
-        var text = Extract(raw);
-        var icon = IconPath();
+        var text = raw[1..].Trim();
         if (text.Length == 0)
         {
             return
             [
                 new Result
                 {
-                    Title = "input://\"text\"",
+                    Title = "#text",
                     SubTitle = "Text to append to the eureka README",
                     IcoPath = icon,
                     Score = 10000,
@@ -54,9 +80,41 @@ public class Main : IPlugin, IPluginI18n
                 SubTitle = "Append to the eureka README",
                 IcoPath = icon,
                 Score = 10000,
-                Action = _ => Jot(raw),
+                Action = _ => Jot(text),
             },
         ];
+    }
+
+    private static bool TryBang(string raw, out (string Bang, string Title, string Home, string Search) bang, out string text)
+    {
+        foreach (var candidate in Bangs)
+        {
+            if (!raw.StartsWith(candidate.Bang, StringComparison.OrdinalIgnoreCase))
+                continue;
+            if (raw.Length == candidate.Bang.Length)
+            {
+                bang = candidate;
+                text = "";
+                return true;
+            }
+
+            if (raw[candidate.Bang.Length] != ' ')
+                continue;
+            bang = candidate;
+            text = raw[(candidate.Bang.Length + 1)..].Trim();
+            return true;
+        }
+
+        bang = default;
+        text = "";
+        return false;
+    }
+
+    private bool Open((string Bang, string Title, string Home, string Search) bang, string text)
+    {
+        var url = text.Length == 0 ? bang.Home : bang.Search + Uri.EscapeDataString(text);
+        Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+        return true;
     }
 
     private bool Jot(string raw)
@@ -130,24 +188,6 @@ public class Main : IPlugin, IPluginI18n
         if (string.IsNullOrEmpty(dir))
             return "Images\\jotit.dark.png";
         return Path.Combine(dir, "Images", "jotit.dark.png");
-    }
-
-    internal static string Extract(string raw)
-    {
-        var text = raw.Trim();
-        const string prefix = "input://";
-        if (text.StartsWith(prefix, StringComparison.Ordinal))
-            text = text[prefix.Length..].Trim();
-        if (text.Length >= 2 && text[0] == '"' && text[^1] == '"')
-            text = text[1..^1];
-        try
-        {
-            return Uri.UnescapeDataString(text);
-        }
-        catch (UriFormatException)
-        {
-            return text;
-        }
     }
 
     internal static string Quote(string value)

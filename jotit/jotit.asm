@@ -1,6 +1,6 @@
 ; jotit — append one line to README.md on the eureka branch.
-;   jotit input://"text here"
-;   jotit input://"text here" <branch>
+;   jotit #text here
+;   jotit #text here <branch>
 ; With no branch argument the write goes to eureka.
 
 bits 64
@@ -38,7 +38,7 @@ section .data
 
 alpha: db "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/", 0
 
-m_usage: db "usage: jotit input://", '"', "text", '"', 10, 0
+m_usage: db "usage: jotit #text", 10, 0
 m_nothing: db "nothing to jot", 10, 0
 m_quote: db "unclosed quote", 10, 0
 m_long: db "line too long", 10, 0
@@ -101,6 +101,8 @@ p_enc:
     dw 'i','n','p','u','t',':','/','/','h','e','l','l','o','%','2','0','w','o','r','l','d', 0
 p_plain:
     dw 'p','l','a','i','n', 0
+p_hash:
+    dw '#','t','e','x','t',' ','h','e','r','e', 0
 
 cred_targets:
     dq w_cred1
@@ -292,6 +294,12 @@ selftest:
     call parse_jot
     lea rcx, [rel text_utf8]
     lea rdx, [rel e_plain]
+    lea r8, [rel m_self]
+    call expect_eq
+    lea rcx, [rel p_hash]
+    call parse_jot
+    lea rcx, [rel text_utf8]
+    lea rdx, [rel e_text]
     lea r8, [rel m_self]
     call expect_eq
     lea rsi, [rel mini_json]
@@ -495,9 +503,14 @@ parse_jot:
     sub rsp, 0x48
 .sp0:
     cmp word [rcx], 32
-    jne .pref
+    jne .hash
     add rcx, 2
     jmp .sp0
+.hash:
+    cmp word [rcx], '#'
+    jne .pref
+    add rcx, 2
+    jmp .sp1
 .pref:
     mov rsi, rcx
     lea rdx, [rel p_quote]
