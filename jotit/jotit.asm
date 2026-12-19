@@ -40,7 +40,6 @@ alpha: db "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/", 0
 
 m_usage: db "usage: jotit #text", 10, 0
 m_nothing: db "nothing to jot", 10, 0
-m_quote: db "unclosed quote", 10, 0
 m_long: db "line too long", 10, 0
 m_token: db "no github token", 10, 0
 m_branch: db "bad branch", 10, 0
@@ -61,7 +60,7 @@ h_tail: db 13, 10, "User-Agent: jotit", 13, 10
         db "Accept: application/vnd.github+json", 13, 10
         db "Content-Type: application/json", 13, 10, 0
 
-path_prefix: db "/repos/LucasStrand/lemme-jot-that-down-real-quick/contents/README.md?ref=", 0
+%include "destination.inc"
 default_branch: db "eureka", 0
 
 j_pre: db '{"message":"jot","content":"', 0
@@ -77,7 +76,8 @@ s_hello: db "hello", 0
 e_ab: db "YWI=", 0
 e_hello: db "aGVsbG8=", 0
 e_text: db "text here", 0
-e_world: db "hello world", 0
+e_world: db "hello%20world", 0
+e_quote: db '"text" here', 0
 e_plain: db "plain", 0
 e_sha: db "0123456789abcdef0123456789abcdef01234567", 0
 s_round: db "Make a jot", 10, "line", 0
@@ -92,13 +92,8 @@ w_agent: dw 'j','o','t','i','t', 0
 w_server: dw 'a','p','i','.','g','i','t','h','u','b','.','c','o','m', 0
 w_title: dw 'j','o','t','i','t', 0
 w_selftest: dw '-','-','s','e','l','f','t','e','s','t', 0
-w_cred1: dw 'g','h',':','g','i','t','h','u','b','.','c','o','m',':','L','u','c','a','s','S','t','r','a','n','d', 0
-w_cred2: dw 'g','h',':','g','i','t','h','u','b','.','c','o','m',':', 0
-
-p_quote:
-    dw 'i','n','p','u','t',':','/','/','"','t','e','x','t',' ','h','e','r','e','"', 0
-p_enc:
-    dw 'i','n','p','u','t',':','/','/','h','e','l','l','o','%','2','0','w','o','r','l','d', 0
+p_quote: dw __utf16__('"text" here'), 0
+p_enc: dw __utf16__('hello%20world'), 0
 p_plain:
     dw 'p','l','a','i','n', 0
 p_hash:
@@ -106,7 +101,6 @@ p_hash:
 
 cred_targets:
     dq w_cred1
-    dq w_cred2
     dq 0
 
 section .bss
@@ -281,7 +275,7 @@ selftest:
     test eax, eax
     jz .bad
     lea rcx, [rel text_utf8]
-    lea rdx, [rel e_text]
+    lea rdx, [rel e_quote]
     lea r8, [rel m_self]
     call expect_eq
     lea rcx, [rel p_enc]
@@ -508,52 +502,8 @@ parse_jot:
     jmp .sp0
 .hash:
     cmp word [rcx], '#'
-    jne .pref
-    add rcx, 2
-    jmp .sp1
-.pref:
-    mov rsi, rcx
-    lea rdx, [rel p_quote]
-    mov r8d, 8
-.pc:
-    test r8d, r8d
-    jz .haspre
-    movzx eax, word [rdx]
-    cmp ax, [rcx]
-    jne .nopre
-    add rdx, 2
-    add rcx, 2
-    dec r8d
-    jmp .pc
-.haspre:
-    jmp .sp1
-.nopre:
-    mov rcx, rsi
-.sp1:
-    cmp word [rcx], 32
-    jne .quote
-    add rcx, 2
-    jmp .sp1
-.quote:
-    cmp word [rcx], '"'
     jne .rest
     add rcx, 2
-    mov rsi, rcx
-    xor ebx, ebx
-.fq:
-    cmp word [rsi+rbx*2], 0
-    je .unclosed
-    cmp word [rsi+rbx*2], '"'
-    je .gotq
-    inc ebx
-    cmp ebx, 8000
-    jb .fq
-.unclosed:
-    lea rcx, [rel m_quote]
-    call fail_msg
-.gotq:
-    mov r12, rsi
-    jmp .conv
 .rest:
     mov rsi, rcx
     xor ebx, ebx
@@ -597,76 +547,8 @@ parse_jot:
     lea rcx, [rel m_long]
     call fail_msg
 .dec:
-    mov r8d, eax
+    mov edx, eax
     lea rsi, [rel text_utf8]
-    xor ecx, ecx
-    xor edx, edx
-.ul:
-    cmp ecx, r8d
-    jae .udone
-    mov al, [rsi+rcx]
-    cmp al, '%'
-    jne .ulit
-    mov eax, ecx
-    add eax, 2
-    cmp eax, r8d
-    jae .ulit
-    mov r9b, [rsi+rcx+1]
-    mov r10b, [rsi+rcx+2]
-    cmp r9b, '0'
-    jb .ulit
-    cmp r9b, '9'
-    jbe .n1
-    cmp r9b, 'a'
-    jb .n1a
-    cmp r9b, 'f'
-    ja .ulit
-    sub r9b, 'a'-10
-    jmp .n2
-.n1a:
-    cmp r9b, 'A'
-    jb .ulit
-    cmp r9b, 'F'
-    ja .ulit
-    sub r9b, 'A'-10
-    jmp .n2
-.n1:
-    sub r9b, '0'
-.n2:
-    cmp r10b, '0'
-    jb .ulit
-    cmp r10b, '9'
-    jbe .n3
-    cmp r10b, 'a'
-    jb .n3a
-    cmp r10b, 'f'
-    ja .ulit
-    sub r10b, 'a'-10
-    jmp .n4
-.n3a:
-    cmp r10b, 'A'
-    jb .ulit
-    cmp r10b, 'F'
-    ja .ulit
-    sub r10b, 'A'-10
-    jmp .n4
-.n3:
-    sub r10b, '0'
-.n4:
-    mov al, r9b
-    shl al, 4
-    or al, r10b
-    mov [rsi+rdx], al
-    inc edx
-    add ecx, 3
-    jmp .ul
-.ulit:
-    mov al, [rsi+rcx]
-    mov [rsi+rdx], al
-    inc edx
-    inc ecx
-    jmp .ul
-.udone:
     mov byte [rsi+rdx], 0
     movsxd rax, edx
     mov [rel text_len], rax

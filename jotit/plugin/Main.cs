@@ -1,5 +1,5 @@
+using System.IO;
 using System.Diagnostics;
-using System.Text;
 using Wox.Plugin;
 
 namespace JotitPlugin;
@@ -138,7 +138,7 @@ public class Main : IPlugin, IPluginI18n
         var psi = new ProcessStartInfo
         {
             FileName = exe,
-            Arguments = Quote(raw),
+
             WorkingDirectory = dir,
             UseShellExecute = false,
             CreateNoWindow = true,
@@ -146,37 +146,32 @@ public class Main : IPlugin, IPluginI18n
             RedirectStandardOutput = true,
         };
 
-        using var process = Process.Start(psi);
-        if (process == null)
+        psi.ArgumentList.Add("#" + raw);
+        _ = Task.Run(async () =>
         {
-            Show("could not start jotit");
-            return false;
-        }
+            try { await AppendAsync(psi); }
+            catch (Exception ex) { Show(ex.Message); }
+        });
+        return true;
+    }
 
+    private async Task AppendAsync(ProcessStartInfo psi)
+    {
+        using var process = Process.Start(psi);
+        if (process == null) throw new InvalidOperationException("could not start jotit");
         var errTask = process.StandardError.ReadToEndAsync();
         var outTask = process.StandardOutput.ReadToEndAsync();
-        if (!process.WaitForExit(30000))
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        try { await process.WaitForExitAsync(timeout.Token); }
+        catch (OperationCanceledException)
         {
-            try
-            {
-                process.Kill(entireProcessTree: true);
-            }
-            catch (InvalidOperationException)
-            {
-            }
-
+            if (!process.HasExited) process.Kill(entireProcessTree: true);
             Show("jotit timed out");
-            return false;
+            return;
         }
-
-        if (process.ExitCode == 0)
-            return true;
-
-        var err = errTask.GetAwaiter().GetResult().Trim();
-        if (err.Length == 0)
-            err = outTask.GetAwaiter().GetResult().Trim();
-        Show(err.Length == 0 ? "jotit failed" : err);
-        return false;
+        var err = (await errTask).Trim();
+        var output = (await outTask).Trim();
+        if (process.ExitCode != 0) Show(err.Length > 0 ? err : output.Length > 0 ? output : "jotit failed");
     }
 
     private void Show(string message)
@@ -190,41 +185,5 @@ public class Main : IPlugin, IPluginI18n
         if (string.IsNullOrEmpty(dir))
             return "Images\\jotit.dark.png";
         return Path.Combine(dir, "Images", "jotit.dark.png");
-    }
-
-    internal static string Quote(string value)
-    {
-        var builder = new StringBuilder();
-        builder.Append('"');
-        var slashes = 0;
-        foreach (var ch in value)
-        {
-            if (ch == '\\')
-            {
-                slashes++;
-                continue;
-            }
-
-            if (ch == '"')
-            {
-                builder.Append('\\', (slashes * 2) + 1);
-                builder.Append('"');
-                slashes = 0;
-                continue;
-            }
-
-            if (slashes > 0)
-            {
-                builder.Append('\\', slashes);
-                slashes = 0;
-            }
-
-            builder.Append(ch);
-        }
-
-        if (slashes > 0)
-            builder.Append('\\', slashes * 2);
-        builder.Append('"');
-        return builder.ToString();
     }
 }

@@ -1,6 +1,10 @@
 # Build jotit.exe (x64 assembly) and the PowerToys Run plugin, then install both.
 param(
-    [switch]$Install
+    [switch]$Install,
+    [Parameter(Mandatory)][ValidatePattern('^[a-zA-Z0-9-]{1,39}/[a-zA-Z0-9_.-]{1,100}$')]
+    [string]$Repository,
+    [Parameter(Mandatory)][ValidatePattern('^[a-zA-Z0-9-]{1,39}$')]
+    [string]$Account
 )
 
 $ErrorActionPreference = "Stop"
@@ -30,13 +34,22 @@ if (-not $clang) { $clang = Find-Tool "gcc.exe" }
 if (-not $nasm) { throw "nasm.exe not found" }
 if (-not $clang) { throw "x86_64-w64-mingw32-clang.exe not found" }
 
-& $nasm -f win64 (Join-Path $root "jotit.asm") -o (Join-Path $bin "jotit.obj")
+if ($Repository -match '/\.{1,2}$') { throw 'Specify owner/repo' }
+@"
+path_prefix: db "/repos/$Repository/contents/README.md?ref=", 0
+w_cred1: dw __utf16__("gh:github.com:$Account"), 0
+"@ | Set-Content -Encoding ascii (Join-Path $bin 'destination.inc')
+
+& $nasm -I "$bin/" -f win64 (Join-Path $root "jotit.asm") -o (Join-Path $bin "jotit.obj")
 if ($LASTEXITCODE -ne 0) { throw "nasm failed" }
 
 & $clang -nostdlib -o (Join-Path $bin "jotit.exe") (Join-Path $bin "jotit.obj") `
     "-Wl,-e,start" "-Wl,-subsystem,windows" `
     -lwinhttp -ladvapi32 -lshell32 -luser32 -lkernel32
 if ($LASTEXITCODE -ne 0) { throw "link failed" }
+
+$test = Start-Process -FilePath (Join-Path $bin "jotit.exe") -WindowStyle Hidden -ArgumentList '--selftest' -PassThru -Wait
+if ($test.ExitCode -ne 0) { throw 'jotit selftest failed' }
 
 $dotnet = Join-Path $env:LOCALAPPDATA "jotit-buildtools\dotnet\dotnet.exe"
 if (-not (Test-Path $dotnet)) { $dotnet = "dotnet" }
@@ -48,7 +61,6 @@ Write-Output "built $(Join-Path $bin 'jotit.exe')"
 if (-not $Install) { return }
 
 $dest = Join-Path $env:LOCALAPPDATA "Microsoft\PowerToys\PowerToys Run\Plugins\jotit"
-if (Test-Path $dest) { Remove-Item $dest -Recurse -Force }
 New-Item -ItemType Directory -Force -Path (Join-Path $dest "Images") | Out-Null
 Copy-Item (Join-Path $bin "jotit.exe") (Join-Path $dest "jotit.exe")
 Copy-Item (Join-Path $bin "plugin\JotitPlugin.dll") (Join-Path $dest "JotitPlugin.dll")
@@ -62,12 +74,5 @@ if ((Test-Path $uriDark) -and (Test-Path $uriLight)) {
     Copy-Item $uriDark (Join-Path $dest "Images\jotit.dark.png")
     Copy-Item $uriLight (Join-Path $dest "Images\jotit.light.png")
 }
-
-New-Item -Path "HKCU:\Software\Classes\input" -Force | Out-Null
-Set-Item -Path "HKCU:\Software\Classes\input" -Value "URL:jotit"
-New-ItemProperty -Path "HKCU:\Software\Classes\input" -Name "URL Protocol" -Value "" -PropertyType String -Force | Out-Null
-New-Item -Path "HKCU:\Software\Classes\input\shell\open\command" -Force | Out-Null
-$exe = Join-Path $dest "jotit.exe"
-Set-Item -Path "HKCU:\Software\Classes\input\shell\open\command" -Value "`"$exe`" `"%1`""
 
 Write-Output "installed $dest"
