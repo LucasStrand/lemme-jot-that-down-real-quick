@@ -9,3 +9,8 @@
 # OS junk
 .DS_Store
 Thumbs.db
+
+# jotit build output
+jotit/bin/
+jotit/plugin/bin/
+jotit/plugin/obj/
