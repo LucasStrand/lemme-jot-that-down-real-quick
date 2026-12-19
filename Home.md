@@ -23,6 +23,7 @@ _None yet. Add `remind` / `remind_status: open` (and tag `#reminder`) on a note 
 
 ## Recent Notes
 
+- [[Claude på CarPlay-skärmen]] — idé: visa bilder på CarPlay
 - [[Use Jev for classification]] — someday: try Jev for classification somewhere
 - [[Crestron VC-4 3D house model demo on Smartteknik Proxmox]] — VC-4 → TC → 3D house for live SIMPL demo
 - [[Automated Grok Bot and Claude PR review loop]] — Grok reviews, Claude fixes until approve, then merge if AI merge on
